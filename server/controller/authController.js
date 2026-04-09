@@ -1,15 +1,16 @@
-const User = require("../models/User");
-const jwt = require("jsonwebtoken");
-const bcrypt = require("bcryptjs");
+import User from "../models/User.js";
+import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
 
 // REGISTER (Student)
-exports.register = async (req, res) => {
+export const register = async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
     const existing = await User.findOne({ email });
-    if (existing)
+    if (existing) {
       return res.status(400).json({ message: "User already exists" });
+    }
 
     const hashed = await bcrypt.hash(password, 10);
 
@@ -27,17 +28,19 @@ exports.register = async (req, res) => {
 };
 
 // LOGIN (Admin + Student)
-exports.login = async (req, res) => {
+export const login = async (req, res) => {
   try {
     const { email, password, role } = req.body;
 
     const user = await User.findOne({ email, role });
-    if (!user)
+    if (!user) {
       return res.status(400).json({ message: "Invalid credentials" });
+    }
 
     const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch)
+    if (!isMatch) {
       return res.status(400).json({ message: "Wrong password" });
+    }
 
     const token = jwt.sign(
       { id: user._id, role: user.role },
@@ -53,6 +56,26 @@ exports.login = async (req, res) => {
         role: user.role,
       },
     });
+  } catch (err) {
+    res.status(500).json(err);
+  }
+};
+
+
+export const createAdmin = async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+
+    const hashed = await bcrypt.hash(password, 10);
+
+    const admin = await User.create({
+      name,
+      email,
+      password: hashed,
+      role: "admin",
+    });
+
+    res.json(admin);
   } catch (err) {
     res.status(500).json(err);
   }
