@@ -18,11 +18,7 @@ connectDB();
 
 
 app.use(cors({
-  origin: [
-    "https://school-managemnt-system-5jxk.vercel.app",
-    "https://school-managemnt-system-5jxk-7grvwbo9x.vercel.app"
-  ],
-  methods: ["GET", "POST", "PUT", "DELETE"],
+  origin: true,   // 🔥 allow all vercel domains dynamically
   credentials: true
 }));
 app.use(express.json());
