@@ -12,15 +12,17 @@ export default function Login() {
     try {
       const res = await loginUser({ ...form, role });
 
-      // SAVE TOKEN
-      localStorage.setItem("token", res.data.token);
-      localStorage.setItem("role", res.data.user.role);
+      const { token, user } = res.data;
 
-      // REDIRECT BASED ON ROLE
-      if (res.data.user.role === "admin") {
-        navigate("/admin-dashboard");
+      localStorage.setItem("token", token);
+      localStorage.setItem("role", user.role);
+      localStorage.setItem("user", JSON.stringify(user));
+
+      // 🔥 navigate triggers navbar update automatically
+      if (user.role === "admin") {
+        navigate("/dashboard");
       } else {
-        navigate("/student-dashboard");
+        navigate("/studentdashboard");
       }
 
     } catch (err) {
@@ -29,52 +31,66 @@ export default function Login() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-16 flex justify-center">
-      <div className="bg-white shadow rounded w-full max-w-md p-8">
-
-        <h2 className="text-2xl font-bold text-center mb-6">Login</h2>
-
-        {/* ROLE SWITCH */}
-        <div className="flex mb-6">
-          <button
-            onClick={() => setRole("student")}
-            className={`w-1/2 p-2 ${
-              role === "student" ? "bg-blue-500 text-white" : "bg-gray-200"
-            }`}
-          >
-            Student
-          </button>
-
-          <button
-            onClick={() => setRole("admin")}
-            className={`w-1/2 p-2 ${
-              role === "admin" ? "bg-blue-500 text-white" : "bg-gray-200"
-            }`}
-          >
-            Admin
-          </button>
+    <div className="min-h-screen flex">
+      {/* LEFT */}
+      <div className="hidden md:flex w-1/2 bg-gradient-to-br from-gray-900 to-gray-700 text-white items-center justify-center">
+        <div className="text-center px-10">
+          <h1 className="text-4xl font-bold mb-4">EduManage</h1>
+          <p className="text-gray-300">
+            Smart School Management System for the future 🚀
+          </p>
         </div>
+      </div>
 
-        <input
-          placeholder="Email"
-          className="w-full border p-2 mb-3 rounded"
-          onChange={(e) => setForm({ ...form, email: e.target.value })}
-        />
+      {/* RIGHT */}
+      <div className="flex w-full md:w-1/2 items-center justify-center bg-gray-100 px-6">
+        <div className="w-full max-w-md bg-white/80 backdrop-blur-lg shadow-xl rounded-2xl p-8">
 
-        <input
-          type="password"
-          placeholder="Password"
-          className="w-full border p-2 mb-4 rounded"
-          onChange={(e) => setForm({ ...form, password: e.target.value })}
-        />
+          <h2 className="text-3xl font-bold text-center mb-6">
+            Welcome Back
+          </h2>
 
-        <button
-          onClick={handleLogin}
-          className="w-full bg-blue-500 text-white p-2 rounded"
-        >
-          Login as {role}
-        </button>
+          <div className="flex mb-6 bg-gray-200 rounded-full p-1">
+            <button
+              onClick={() => setRole("student")}
+              className={`w-1/2 py-2 rounded-full ${
+                role === "student" ? "bg-black text-white" : "text-gray-600"
+              }`}
+            >
+              Student
+            </button>
 
+            <button
+              onClick={() => setRole("admin")}
+              className={`w-1/2 py-2 rounded-full ${
+                role === "admin" ? "bg-black text-white" : "text-gray-600"
+              }`}
+            >
+              Admin
+            </button>
+          </div>
+
+          <input
+            placeholder="Email"
+            className="w-full border p-3 mb-3 rounded-lg"
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+          />
+
+          <input
+            type="password"
+            placeholder="Password"
+            className="w-full border p-3 mb-5 rounded-lg"
+            onChange={(e) => setForm({ ...form, password: e.target.value })}
+          />
+
+          <button
+            onClick={handleLogin}
+            className="w-full bg-black text-white p-3 rounded-lg"
+          >
+            Login as {role}
+          </button>
+
+        </div>
       </div>
     </div>
   );

@@ -1,0 +1,223 @@
+import { useEffect, useState } from "react";
+import axios from "axios";
+import { motion } from "framer-motion";
+
+// ✅ ADD THESE (YOU MISSED THEM)
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+
+export default function StudentDashboard() {
+  const [tasks, setTasks] = useState([]);
+  const [studentId, setStudentId] = useState(null);
+
+  const user = JSON.parse(localStorage.getItem("user"));
+
+  useEffect(() => {
+    if (user?.email) {
+      getStudentId();
+    }
+  }, [user]);
+
+  const getStudentId = async () => {
+    try {
+      const res = await axios.get(
+        `http://localhost:5000/api/students/email/${user.email}`
+      );
+
+      const id = res.data?._id;
+
+      if (!id) return;
+
+      setStudentId(id);
+      fetchTasks(id);
+
+    } catch (err) {
+      console.log("Student fetch error:", err);
+    }
+  };
+
+  const fetchTasks = async (id) => {
+    try {
+      const res = await axios.get(
+        `http://localhost:5000/api/tasks/student/${id}`
+      );
+
+      setTasks(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      console.log("Task fetch error:", err);
+      setTasks([]);
+    }
+  };
+
+  const markComplete = async (id) => {
+    try {
+      await axios.put(`http://localhost:5000/api/tasks/${id}`, {
+        status: "completed",
+      });
+
+      fetchTasks(studentId);
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  // 📊 Stats
+  const total = tasks.length;
+  const completed = tasks.filter(t => t.status === "completed").length;
+  const pending = tasks.filter(t => t.status === "pending").length;
+
+  return (
+    <div className="p-6 min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
+
+      {/* TITLE */}
+      <motion.h1
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-3xl font-bold mb-8 text-gray-800"
+      >
+        🎓 Student Dashboard
+      </motion.h1>
+
+      {/* STATS */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        {[
+          { label: "Total Tasks", value: total, color: "bg-purple-200" },
+          { label: "Pending", value: pending, color: "bg-yellow-200" },
+          { label: "Completed", value: completed, color: "bg-green-200" },
+        ].map((item, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.2 }}
+            whileHover={{ scale: 1.05 }}
+            className={`${item.color} p-6 rounded-2xl shadow-lg`}
+          >
+            <h2 className="text-3xl font-bold text-gray-800">
+              {item.value}
+            </h2>
+            <p className="text-gray-600">{item.label}</p>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* 📊 BAR GRAPH */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="bg-white p-6 rounded-2xl shadow-lg mb-10"
+      >
+        <h2 className="text-lg font-semibold mb-4 text-gray-700">
+          📊 Task Progress
+        </h2>
+
+        <div style={{ width: "100%", height: 300 }}>
+          <ResponsiveContainer>
+            <BarChart
+              data={[
+                {
+                  name: "Tasks",
+                  total: total,
+                  completed: completed,
+                  pending: pending,
+                },
+              ]}
+            >
+              <XAxis dataKey="name" />
+              <YAxis />
+              <Tooltip />
+
+              <Bar dataKey="total" />
+              <Bar dataKey="completed" />
+              <Bar dataKey="pending" />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </motion.div>
+
+      {/* 📋 TASK TABLE */}
+      <div className="bg-white p-6 rounded-2xl shadow-lg">
+        <h2 className="text-xl font-semibold mb-6 text-gray-700">
+          📋 My Tasks
+        </h2>
+
+        {tasks.length === 0 ? (
+          <p className="text-gray-500">No tasks assigned</p>
+        ) : (
+          <table className="w-full text-sm">
+           <thead>
+  <tr className="bg-gray-100 text-left">
+    <th className="p-3">Title</th>
+    <th className="p-3">Description</th>
+    <th className="p-3">Due Date</th> {/* ✅ NEW */}
+    <th className="p-3">Status</th>
+    <th className="p-3 text-right">Action</th>
+  </tr>
+</thead>
+
+            <tbody>
+              {tasks.map((task, i) => (
+                <motion.tr
+  key={task._id}
+  initial={{ opacity: 0, y: 20 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ delay: i * 0.05 }}
+  className="border-t hover:bg-gray-50 transition"
+>
+  <td className="p-3 font-semibold text-gray-900">
+    {task.title}
+  </td>
+
+  <td className="p-3 text-gray-600">
+    {task.description}
+  </td>
+
+  {/* ✅ DUE DATE */}
+  <td className="p-3 text-gray-500">
+    {task.dueDate
+      ? new Date(task.dueDate).toLocaleDateString()
+      : "No date"}
+  </td>
+
+  {/* STATUS */}
+  <td className="p-3">
+    <span
+      className={`px-3 py-1 rounded-full text-xs font-semibold ${
+        task.status === "completed"
+          ? "bg-green-100 text-green-700"
+          : "bg-yellow-100 text-yellow-700"
+      }`}
+    >
+      {task.status}
+    </span>
+  </td>
+
+  {/* ACTION */}
+  <td className="p-3 text-right">
+    {task.status === "pending" && (
+      <motion.button
+        whileTap={{ scale: 0.9 }}
+        whileHover={{ scale: 1.1 }}
+        onClick={() => markComplete(task._id)}
+        className="bg-green-500 text-white px-4 py-1 rounded-lg hover:bg-green-600 shadow"
+      >
+        Complete
+      </motion.button>
+    )}
+  </td>
+</motion.tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+    </div>
+  );
+}

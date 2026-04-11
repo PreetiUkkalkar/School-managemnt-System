@@ -1,13 +1,15 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 // Pages
-import Home from "./pages/Home";
 import Login from "./pages/Login";
-import Register from "./pages/Register";
+
+import Dashboard from "./pages/Dashboard";
 
 // Components
 import Navbar from "./components/Navbar";
-import Footer from "./components/Footer";
+import Profile from "./pages/Profile";
+import StudentDashboard from "./pages/StudentDashboard";
+
 
 function App() {
   return (
@@ -18,15 +20,20 @@ function App() {
 
       {/* Routes */}
       <Routes>
-        <Route path="/" element={<Home />} />
+        {/* Default Route */}
+        <Route path="/" element={<Login />} />
 
         {/* Auth Pages */}
         <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/profile" element={<Profile />} />
+
+        <Route path="/studentdashboard" element={<StudentDashboard />} />
       </Routes>
 
       {/* Footer */}
-      <Footer />
+      
 
     </BrowserRouter>
   );
