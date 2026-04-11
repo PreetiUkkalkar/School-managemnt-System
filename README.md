@@ -159,6 +159,14 @@ http://localhost:5173
 * First request may take time if backend is inactive
 * Use tools like **UptimeRobot** to keep backend awake
 
+ ## 🔐 Demo Credentials
+
+### Admin Login
+Email: admin@test.com  
+Password: 123456
+
+> ⚠️ For demo purposes only.
+
 ---
 
 ## 📌 Future Improvements
