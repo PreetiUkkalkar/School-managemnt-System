@@ -41,3 +41,5 @@ client/build/
 
 # 🔥 Server specific
 server/node_modules/
+.vercel
+.env*.local

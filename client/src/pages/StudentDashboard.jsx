@@ -9,15 +9,19 @@ import {
   YAxis,
   Tooltip,
   ResponsiveContainer,
+  LineChart,
+  Line,
+  CartesianGrid,
+  Legend,
+  Cell,
 } from "recharts";
 
 export default function StudentDashboard() {
   const [tasks, setTasks] = useState([]);
   const [studentId, setStudentId] = useState(null);
 
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
 
-  // ✅ BASE URL (FIXED)
   const BASE_URL = "https://school-backend-qtla.onrender.com/api";
 
   useEffect(() => {
@@ -33,12 +37,10 @@ export default function StudentDashboard() {
       );
 
       const id = res.data?._id;
-
       if (!id) return;
 
       setStudentId(id);
       fetchTasks(id);
-
     } catch (err) {
       console.log("Student fetch error:", err);
     }
@@ -73,6 +75,18 @@ export default function StudentDashboard() {
   const total = tasks.length;
   const completed = tasks.filter(t => t.status === "completed").length;
   const pending = tasks.filter(t => t.status === "pending").length;
+  const percentage =
+    total === 0 ? 0 : Math.round((completed / total) * 100);
+
+  const barData = [
+    { name: "Total", value: total },
+    { name: "Completed", value: completed },
+    { name: "Pending", value: pending },
+  ];
+
+  const lineData = [{ name: "Progress", percentage }];
+
+  const COLORS = ["#3b82f6", "#22c55e", "#ef4444"];
 
   return (
     <div className="p-6 min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
@@ -108,33 +122,58 @@ export default function StudentDashboard() {
         ))}
       </div>
 
-      {/* GRAPH */}
+      {/* 🔥 NEW GRAPH SECTION */}
       <div className="bg-white p-6 rounded-2xl shadow-lg mb-10">
         <h2 className="text-lg font-semibold mb-4 text-gray-700">
           📊 Task Progress
         </h2>
 
-        <div style={{ width: "100%", height: 300 }}>
-          <ResponsiveContainer>
-            <BarChart
-              data={[
-                {
-                  name: "Tasks",
-                  total,
-                  completed,
-                  pending,
-                },
-              ]}
-            >
-              <XAxis dataKey="name" />
-              <YAxis />
-              <Tooltip />
+        <div className="flex gap-6">
 
-              <Bar dataKey="total" />
-              <Bar dataKey="completed" />
-              <Bar dataKey="pending" />
-            </BarChart>
-          </ResponsiveContainer>
+          {/* 📊 BAR CHART */}
+          <div style={{ width: "50%", height: 250 }}>
+            <ResponsiveContainer>
+              <BarChart data={barData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="name" />
+                <YAxis />
+                <Tooltip />
+                <Legend />
+
+                <Bar dataKey="value" radius={[8, 8, 0, 0]}>
+                  {barData.map((entry, index) => (
+                    <Cell key={index} fill={COLORS[index]} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* 📈 LINE CHART */}
+          <div style={{ width: "50%", height: 250 }}>
+            <h4 className="text-sm font-semibold mb-2">
+              Completion % ({percentage}%)
+            </h4>
+
+            <ResponsiveContainer>
+              <LineChart data={lineData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="name" />
+                <YAxis domain={[0, 100]} />
+                <Tooltip />
+                <Legend />
+
+                <Line
+                  type="monotone"
+                  dataKey="percentage"
+                  stroke="#22c55e"
+                  strokeWidth={4}
+                  dot={{ r: 6 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+
         </div>
       </div>
 
