@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { motion } from "framer-motion";
 
-// ✅ ADD THESE (YOU MISSED THEM)
 import {
   BarChart,
   Bar,
@@ -18,6 +17,9 @@ export default function StudentDashboard() {
 
   const user = JSON.parse(localStorage.getItem("user"));
 
+  // ✅ BASE URL (FIXED)
+  const BASE_URL = "https://school-backend-qtla.onrender.com/api";
+
   useEffect(() => {
     if (user?.email) {
       getStudentId();
@@ -27,7 +29,7 @@ export default function StudentDashboard() {
   const getStudentId = async () => {
     try {
       const res = await axios.get(
-        `http://localhost:5000/api/students/email/${user.email}`
+        `${BASE_URL}/students/email/${user.email}`
       );
 
       const id = res.data?._id;
@@ -45,7 +47,7 @@ export default function StudentDashboard() {
   const fetchTasks = async (id) => {
     try {
       const res = await axios.get(
-        `http://localhost:5000/api/tasks/student/${id}`
+        `${BASE_URL}/tasks/student/${id}`
       );
 
       setTasks(Array.isArray(res.data) ? res.data : []);
@@ -57,7 +59,7 @@ export default function StudentDashboard() {
 
   const markComplete = async (id) => {
     try {
-      await axios.put(`http://localhost:5000/api/tasks/${id}`, {
+      await axios.put(`${BASE_URL}/tasks/${id}`, {
         status: "completed",
       });
 
@@ -75,7 +77,6 @@ export default function StudentDashboard() {
   return (
     <div className="p-6 min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
 
-      {/* TITLE */}
       <motion.h1
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -107,12 +108,8 @@ export default function StudentDashboard() {
         ))}
       </div>
 
-      {/* 📊 BAR GRAPH */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="bg-white p-6 rounded-2xl shadow-lg mb-10"
-      >
+      {/* GRAPH */}
+      <div className="bg-white p-6 rounded-2xl shadow-lg mb-10">
         <h2 className="text-lg font-semibold mb-4 text-gray-700">
           📊 Task Progress
         </h2>
@@ -123,9 +120,9 @@ export default function StudentDashboard() {
               data={[
                 {
                   name: "Tasks",
-                  total: total,
-                  completed: completed,
-                  pending: pending,
+                  total,
+                  completed,
+                  pending,
                 },
               ]}
             >
@@ -139,9 +136,9 @@ export default function StudentDashboard() {
             </BarChart>
           </ResponsiveContainer>
         </div>
-      </motion.div>
+      </div>
 
-      {/* 📋 TASK TABLE */}
+      {/* TABLE */}
       <div className="bg-white p-6 rounded-2xl shadow-lg">
         <h2 className="text-xl font-semibold mb-6 text-gray-700">
           📋 My Tasks
@@ -151,67 +148,57 @@ export default function StudentDashboard() {
           <p className="text-gray-500">No tasks assigned</p>
         ) : (
           <table className="w-full text-sm">
-           <thead>
-  <tr className="bg-gray-100 text-left">
-    <th className="p-3">Title</th>
-    <th className="p-3">Description</th>
-    <th className="p-3">Due Date</th> {/* ✅ NEW */}
-    <th className="p-3">Status</th>
-    <th className="p-3 text-right">Action</th>
-  </tr>
-</thead>
+            <thead>
+              <tr className="bg-gray-100 text-left">
+                <th className="p-3">Title</th>
+                <th className="p-3">Description</th>
+                <th className="p-3">Due Date</th>
+                <th className="p-3">Status</th>
+                <th className="p-3 text-right">Action</th>
+              </tr>
+            </thead>
 
             <tbody>
               {tasks.map((task, i) => (
                 <motion.tr
-  key={task._id}
-  initial={{ opacity: 0, y: 20 }}
-  animate={{ opacity: 1, y: 0 }}
-  transition={{ delay: i * 0.05 }}
-  className="border-t hover:bg-gray-50 transition"
->
-  <td className="p-3 font-semibold text-gray-900">
-    {task.title}
-  </td>
+                  key={task._id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.05 }}
+                  className="border-t hover:bg-gray-50"
+                >
+                  <td className="p-3 font-semibold">{task.title}</td>
+                  <td className="p-3">{task.description}</td>
 
-  <td className="p-3 text-gray-600">
-    {task.description}
-  </td>
+                  <td className="p-3">
+                    {task.dueDate
+                      ? new Date(task.dueDate).toLocaleDateString()
+                      : "No date"}
+                  </td>
 
-  {/* ✅ DUE DATE */}
-  <td className="p-3 text-gray-500">
-    {task.dueDate
-      ? new Date(task.dueDate).toLocaleDateString()
-      : "No date"}
-  </td>
+                  <td className="p-3">
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                        task.status === "completed"
+                          ? "bg-green-100 text-green-700"
+                          : "bg-yellow-100 text-yellow-700"
+                      }`}
+                    >
+                      {task.status}
+                    </span>
+                  </td>
 
-  {/* STATUS */}
-  <td className="p-3">
-    <span
-      className={`px-3 py-1 rounded-full text-xs font-semibold ${
-        task.status === "completed"
-          ? "bg-green-100 text-green-700"
-          : "bg-yellow-100 text-yellow-700"
-      }`}
-    >
-      {task.status}
-    </span>
-  </td>
-
-  {/* ACTION */}
-  <td className="p-3 text-right">
-    {task.status === "pending" && (
-      <motion.button
-        whileTap={{ scale: 0.9 }}
-        whileHover={{ scale: 1.1 }}
-        onClick={() => markComplete(task._id)}
-        className="bg-green-500 text-white px-4 py-1 rounded-lg hover:bg-green-600 shadow"
-      >
-        Complete
-      </motion.button>
-    )}
-  </td>
-</motion.tr>
+                  <td className="p-3 text-right">
+                    {task.status === "pending" && (
+                      <button
+                        onClick={() => markComplete(task._id)}
+                        className="bg-green-500 text-white px-4 py-1 rounded-lg hover:bg-green-600"
+                      >
+                        Complete
+                      </button>
+                    )}
+                  </td>
+                </motion.tr>
               ))}
             </tbody>
           </table>
