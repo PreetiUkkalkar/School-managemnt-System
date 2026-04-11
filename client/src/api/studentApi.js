@@ -21,3 +21,6 @@ export const updateStudent = (id, data) =>
 export const deleteStudent = (id) =>
   API.delete(`/students/${id}`);
 
+// 🔐 Student Login
+export const loginStudent = (data) =>
+  API.post("/students/login", data); 
