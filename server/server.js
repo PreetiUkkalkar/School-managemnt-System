@@ -15,7 +15,11 @@ const app = express();
 connectDB();
 
 // Middleware
-app.use(cors());
+
+
+app.use(cors({
+  origin: "https://school-managemnt-system-5jxk-7grvwbo9x.vercel.app"
+}));
 app.use(express.json());
 
 // Routes
